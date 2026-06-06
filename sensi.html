@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>1 REAL STORE #forn - SENSI GENERATOR</title>
+  <style>
+    :root {
+      --black: #09090D;
+      --purple: #8A2BE2;
+      --pink: #ff00ff;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--black);
+      color: white;
+      min-height: 100vh;
+      padding-bottom: 100px;
+      overflow-x: hidden;
+    }
+
+    canvas#bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      padding: 15px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .mascot {
+      width: 160px;
+      height: 160px;
+      background: url('logo.png') center/contain no-repeat;
+      border-radius: 50%;
+      border: 5px solid var(--purple);
+      box-shadow: 0 0 50px rgba(138, 43, 226, 0.8),
+                  0 0 90px rgba(255, 0, 255, 0.3);
+      margin: 15px auto 10px;
+      animation: float 4.5s infinite ease-in-out, borderPulse 3.5s infinite alternate;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    @keyframes borderPulse {
+      from { box-shadow: 0 0 40px rgba(138, 43, 226, 0.7); }
+      to { box-shadow: 0 0 70px rgba(138, 43, 226, 1), 0 0 100px rgba(255, 0, 255, 0.4); }
+    }
+
+    .logo-text {
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(90deg, #8A2BE2, #ff00ff, #8A2BE2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: titleGlow 3s infinite alternate;
+    }
+
+    .subtitle {
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      opacity: 0.95;
+      color: #ddd;
+    }
+
+    @keyframes titleGlow {
+      from { text-shadow: 0 0 20px #8A2BE2; }
+      to { text-shadow: 0 0 45px #ff00ff, 0 0 75px #8A2BE2; }
+    }
+
+    .card {
+      background: rgba(12, 12, 22, 0.96);
+      border: 2px solid var(--purple);
+      border-radius: 20px;
+      padding: 25px 20px;
+      box-shadow: 0 0 40px rgba(138, 43, 226, 0.4);
+      backdrop-filter: blur(15px);
+      margin-bottom: 25px;
+    }
+
+    .step { display: none; animation: fadeInUp 0.8s ease forwards; }
+    .step.active { display: block; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    button {
+      background: transparent;
+      color: white;
+      border: 2px solid var(--purple);
+      padding: 16px 20px;
+      margin: 8px 0;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.35s;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    button:hover, button:active {
+      background: var(--purple);
+      transform: scale(1.03);
+      box-shadow: 0 0 25px rgba(138, 43, 226, 0.8);
+    }
+
+    .generate-btn {
+      background: linear-gradient(45deg, var(--purple), var(--pink));
+      font-size: 1.45rem;
+      padding: 18px;
+      font-weight: 700;
+    }
+
+    .value {
+      font-size: 2.1rem;
+      font-weight: bold;
+      color: var(--purple);
+      text-shadow: 0 0 15px currentColor;
+    }
+
+    .loading { 
+      text-align: center; 
+      font-size: 1.4rem; 
+      padding: 40px 20px;
+      animation: pulse 1.6s infinite; 
+    }
+
+    @keyframes pulse { 
+      0%,100% { opacity: 0.7; } 
+      50% { opacity: 1; } 
+    }
+
+    .result-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid #8A2BE2;
+      background: #111;
+      color: white;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="mascot"></div>
+      <h1 class="logo-text">1 REAL STORE</h1>
+      <p class="subtitle">#forn • SENSI GENERATOR</p>
+    </header>
+
+    <div class="card">
+      <div id="step1" class="step active">
+        <h2 style="text-align:center; margin-bottom:25px; color:#ddd;">🎯 Escolha seu Estilo</h2>
+        <button onclick="selectStyle('capa')">🎯 MAIS CAPA</button>
+        <button onclick="selectStyle('controle')">🎮 MAIS CONTROLE</button>
+        <button onclick="selectStyle('rapida')">⚡ MAIS RÁPIDA</button>
+        <button onclick="selectStyle('precisao')">🔥 MAIS PRECISÃO</button>
+      </div>
+
+      <div id="step2" class="step">
+        <h2 style="text-align:center; margin-bottom:25px; color:#ddd;">📱 Escolha o DPI</h2>
+        <button onclick="selectDPI('alta')">📱 ALTA (700-900)</button>
+        <button onclick="selectDPI('media')">📱 MÉDIA (500-699)</button>
+        <button onclick="selectDPI('baixa')">📱 BAIXA (300-499)</button>
+      </div>
+
+      <div id="step3" class="step">
+        <h2 style="text-align:center; margin-bottom:25px; color:#ddd;">🤖 Sistema Operacional</h2>
+        <button onclick="selectOS('android')">🤖 ANDROID</button>
+        <button onclick="selectOS('ios')">🍎 IOS</button>
+      </div>
+
+      <div id="step4" class="step">
+        <h2 style="text-align:center; margin-bottom:15px; color:#ddd;">📱 Modelo do Celular</h2>
+        <input type="text" id="phoneModel" placeholder="Ex: Poco X6, A05s, iPhone 15 Pro Max" />
+        <button class="generate-btn" onclick="generateSensi()">✨ GERAR SENSIBILIDADE</button>
+      </div>
+
+      <div id="loading" class="step">
+        <div class="loading"><p id="loadingText">⚙️ ANALISANDO DISPOSITIVO...</p></div>
+      </div>
+
+      <div id="result" class="step"></div>
+    </div>
+
+    <div style="text-align:center;">
+      <button onclick="resetAll()" style="max-width: 320px;">🔄 GERAR NOVA SENSIBILIDADE</button>
+    </div>
+  </div>
+
+  <script>
+    // Canvas background
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let width, height;
+
+    class Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 2 + 0.8;
+        this.speedX = Math.random() * 0.4 - 0.2;
+        this.speedY = Math.random() * 0.4 - 0.2;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.reset();
+      }
+      draw() {
+        ctx.fillStyle = '#8A2BE2';
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#ff00ff';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < 28; i++) particles.push(new Particle());
+    }
+
+    function connectParticles() {
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 90) {
+            ctx.strokeStyle = `rgba(138, 43, 226, ${0.3 - dist/90})`;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      connectParticles();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    resizeCanvas();
+    initParticles();
+    animate();
+
+    // Lógica do gerador
+    let currentStyle = '', currentDPI = '', currentOS = '';
+
+    function selectStyle(s) { currentStyle = s; nextStep(1); }
+    function selectDPI(d) { currentDPI = d; nextStep(2); }
+    function selectOS(o) { currentOS = o; nextStep(3); }
+
+    function nextStep(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById(`step${n+1}`).classList.add('active');
+    }
+
+    function getRandom(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateSensi() {
+      const model = document.getElementById('phoneModel').value.trim() || "Celular Premium";
+      
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('loading').classList.add('active');
+
+      const msgs = ["⚙️ ANALISANDO DISPOSITIVO...", "⚙️ CALIBRANDO SENSIBILIDADE...", "⚙️ OTIMIZANDO PARA FREE FIRE...", "⚙️ FINALIZANDO..."];
+      let i = 0;
+      const interval = setInterval(() => {
+        document.getElementById('loadingText').textContent = msgs[i++ % msgs.length];
+      }, 700);
+
+      setTimeout(() => {
+        clearInterval(interval);
+        document.getElementById('loading').classList.remove('active');
+        showResult(model);
+      }, 2200);
+    }
+
+    function showResult(model) {
+      let ranges = currentStyle === 'capa' ? {geral:[175,200],red:[185,200],m2x:[150,180],m4x:[120,160],olh:[190,200],awm:[80,120]} :
+                   currentStyle === 'controle' ? {geral:[120,155],red:[120,160],m2x:[100,140],m4x:[80,120],olh:[130,170],awm:[70,110]} :
+                   currentStyle === 'rapida' ? {geral:[190,200],red:[190,200],m2x:[170,200],m4x:[150,180],olh:[195,200],awm:[100,140]} :
+                   {geral:[140,175],red:[150,180],m2x:[120,160],m4x:[100,140],olh:[160,190],awm:[80,120]};
+
+      if (currentDPI === 'alta') Object.keys(ranges).forEach(k => ranges[k][0] = Math.min(200, ranges[k][0] + 12));
+      if (currentDPI === 'baixa') Object.keys(ranges).forEach(k => ranges[k][1] = Math.max(60, ranges[k][1] - 15));
+
+      const sensi = {
+        geral: getRandom(ranges.geral[0], ranges.geral[1]),
+        red: getRandom(ranges.red[0], ranges.red[1]),
+        m2x: getRandom(ranges.m2x[0], ranges.m2x[1]),
+        m4x: getRandom(ranges.m4x[0], ranges.m4x[1]),
+        olh: getRandom(ranges.olh[0], ranges.olh[1]),
+        awm: getRandom(ranges.awm[0], ranges.awm[1])
+      };
+
+      const dpiVal = currentDPI === 'alta' ? getRandom(700,900) : currentDPI === 'media' ? getRandom(500,699) : getRandom(300,499);
+      const pointer = currentOS === 'android' ? getRandom(65,100) : getRandom(40,75);
+
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = `
+        <h2 style="text-align:center; margin-bottom:20px; color:#ddd;">✅ SENSIBILIDADE GERADA!</h2>
+        <p style="text-align:center; margin:15px 0; opacity:0.9; font-size:1.1rem;">${model}</p>
+        
+        <p>🎯 GERAL: <span class="value">${sensi.geral}</span></p>
+        <p>🔴 PONTO VERMELHO: <span class="value">${sensi.red}</span></p>
+        <p>🔭 MIRA 2X: <span class="value">${sensi.m2x}</span></p>
+        <p>🎯 MIRA 4X: <span class="value">${sensi.m4x}</span></p>
+        <p>👁️ OLHADINHA: <span class="value">${sensi.olh}</span></p>
+        <p>💥 AWM: <span class="value">${sensi.awm}</span></p>
+        <p>📱 DPI: <span class="value">${dpiVal}</span></p>
+        <p>⚡ PONTEIRO: <span class="value">${pointer}%</span></p>
+
+        <div class="result-buttons">
+          <button onclick="copyToClipboard()">📋 COPIAR</button>
+          <button onclick="downloadTXT(\( {sensi.geral}, \){sensi.red},\( {sensi.m2x}, \){sensi.m4x},\( {sensi.olh}, \){sensi.awm},\( {dpiVal}, \){pointer},'${model.replace(/'/g, "\\'")}')">💾 BAIXAR TXT</button>
+        </div>
+      `;
+      resultDiv.classList.add('active');
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function downloadTXT(geral, red, m2x, m4x, olh, awm, dpi, pointer, model) {
+      const content = `1 REAL STORE #forn - SENSI GENERATOR
+====================================
+
+Modelo: ${model}
+Estilo: ${currentStyle.toUpperCase()} | DPI: ${currentDPI.toUpperCase()} | SO: ${currentOS.toUpperCase()}
+
+🎯 GERAL: ${geral}
+🔴 PONTO VERMELHO: ${red}
+🔭 MIRA 2X: ${m2x}
+🎯 MIRA 4X: ${m4x}
+👁️ OLHADINHA: ${olh}
+💥 AWM: ${awm}
+📱 DPI: ${dpi}
+⚡ VELOCIDADE DO PONTEIRO: ${pointer}%
+
+Gerado em: ${new Date().toLocaleString('pt-BR')}
+`;
+
+      const blob = new Blob([content], {type: 'text/plain'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'minha-sensi-1real.txt';
+      a.click();
+    }
+
+    function copyToClipboard() {
+      const text = document.getElementById('result').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("✅ Copiado com sucesso!");
+      });
+    }
+
+    function resetAll() {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step1').classList.add('active');
+      document.getElementById('phoneModel').value = '';
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>
